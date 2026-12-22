@@ -76,7 +76,7 @@ jobs:
 
       - name: Publish website files to main branch
         run: |
-          rsync -a --exclude='README.md' --exclude='README.txt' site/ repo/
+          rsync -a --exclude='.github/' --exclude='README.md' --exclude='README.txt' site/ repo/
           touch repo/.nojekyll
           git -C repo config user.name "github-actions[bot]"
           git -C repo config user.email "41898282+github-actions[bot]@users.noreply.github.com"
