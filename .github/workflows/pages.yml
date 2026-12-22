@@ -39,6 +39,35 @@ jobs:
           test -d site/assets
           test -d site/projects
 
+      - name: Remove ChatGPT source parameter from page URL
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          script = """<script data-clean-chatgpt-source="true">
+          (function () {
+            try {
+              var url = new URL(window.location.href);
+              var sources = url.searchParams.getAll("utm_source");
+              if (sources.some(function (value) { return value.toLowerCase() === "chatgpt.com"; })) {
+                url.searchParams.delete("utm_source");
+                var query = url.searchParams.toString();
+                window.history.replaceState(null, document.title, url.pathname + (query ? "?" + query : "") + url.hash);
+              }
+            } catch (error) {}
+          })();
+          </script>"""
+
+          for path in Path("site").rglob("*.html"):
+              html = path.read_text(encoding="utf-8")
+              if "data-clean-chatgpt-source" in html:
+                  continue
+              updated, count = re.subn(r"</head\\s*>", script + "\\n</head>", html, count=1, flags=re.IGNORECASE)
+              if count:
+                  path.write_text(updated, encoding="utf-8")
+          PY
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
