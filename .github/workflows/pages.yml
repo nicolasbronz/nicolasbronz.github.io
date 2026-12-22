@@ -1,6 +1,8 @@
 name: Publish portfolio to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   release:
     types: [published]
 
@@ -25,7 +27,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/portfolio
-          gh release download "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --pattern "portfolio_nicolas_bronzetti_github_pages.zip" --dir /tmp/portfolio
+          if [ "${GITHUB_EVENT_NAME}" = "release" ]; then RELEASE_TAG="${GITHUB_REF_NAME}"; else RELEASE_TAG="v1.0.0"; fi
+          gh release download "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --pattern "portfolio_nicolas_bronzetti_github_pages.zip" --dir /tmp/portfolio
 
       - name: Extract site files
         run: |
