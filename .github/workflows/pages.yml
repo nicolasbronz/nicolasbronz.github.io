@@ -25,10 +25,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/portfolio
-          gh release download "${GITHUB_REF_NAME}" \\
-            --repo "${GITHUB_REPOSITORY}" \\
-            --pattern "portfolio_nicolas_bronzetti_github_pages.zip" \\
-            --dir /tmp/portfolio
+          gh release download "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --pattern "portfolio_nicolas_bronzetti_github_pages.zip" --dir /tmp/portfolio
 
       - name: Extract site files
         run: |
