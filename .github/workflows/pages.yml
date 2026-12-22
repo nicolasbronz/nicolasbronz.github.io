@@ -1,0 +1,53 @@
+name: Publish portfolio to GitHub Pages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the portfolio release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/portfolio
+          gh release download "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pattern "portfolio_nicolas_bronzetti_github_pages.zip" \
+            --dir /tmp/portfolio
+
+      - name: Extract site files
+        run: |
+          mkdir -p site
+          unzip -q /tmp/portfolio/portfolio_nicolas_bronzetti_github_pages.zip -d /tmp/portfolio/extracted
+          cp -R /tmp/portfolio/extracted/portfolio_nicolas_bronzetti_deploy/. site/
+          test -f site/index.html
+          test -d site/assets
+          test -d site/projects
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
