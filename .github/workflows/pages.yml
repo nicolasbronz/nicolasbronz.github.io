@@ -270,6 +270,35 @@ jobs:
             .topbar nav{gap:7px!important}
             .topbar nav a{font-size:7px!important}
           }
+          fi
+
+          if ! grep -q "Paper texture and selective color v3" site/styles.css; then
+            cat >> site/styles.css <<'CSS'
+
+          /* Paper texture and selective color v3 — organic grain, no grid */
+          body{
+            background-color:#f0efeb!important;
+            background-image:
+              radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.34),transparent 42%),
+              radial-gradient(ellipse at 82% 76%,rgba(110,104,92,.045),transparent 48%),
+              linear-gradient(120deg,rgba(255,255,255,.10),rgba(98,92,80,.018),rgba(255,255,255,.08))!important;
+            background-size:auto!important;
+            background-attachment:fixed!important;
+          }
+          .noise{
+            opacity:.19!important;
+            mix-blend-mode:multiply!important;
+            background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='papergrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23papergrain)' opacity='.72'/%3E%3C/svg%3E")!important;
+          }
+          /* Keep selected photographs in natural colour; everything else can stay monochrome. */
+          .archive-item[href="assets/anatre-tra-i-rami.jpg"] .archive-image img,
+          .archive-item[href="assets/faro-sul-mare.jpg"] .archive-image img{
+            filter:saturate(1.06) contrast(1.02)!important;
+          }
+          .archive-item[href="assets/anatre-tra-i-rami.jpg"]:hover .archive-image img,
+          .archive-item[href="assets/faro-sul-mare.jpg"]:hover .archive-image img{
+            filter:saturate(1.08) contrast(1.025)!important;
+          }
           CSS
           fi
 
