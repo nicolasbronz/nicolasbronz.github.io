@@ -102,27 +102,24 @@ jobs:
                   grid_match = re.search(r'(<div class="archive-grid">)(.*?)(</div>\s*</section>)', html, flags=re.S)
                   if grid_match:
                       grid = grid_match.group(2)
-                      removed = 0
-                      counter = 0
-                      card_re = re.compile(r'<a\b(?=[^>]*class="archive-item[^"]*")[^>]*>.*?</a>', flags=re.S)
+                      counts = {"removed": 0, "kept": 0}
+                      card_re = re.compile(r'<a\\b(?=[^>]*class="archive-item[^"]*")[^>]*>.*?</a>', flags=re.S)
                       def rewrite_card(match):
-                          nonlocal_placeholder = None
-                          nonlocal counter, removed
                           card = match.group(0)
                           if 'href="assets/ritratto-notturno.jpg"' in card:
-                              removed += 1
+                              counts["removed"] += 1
                               return ""
-                          counter += 1
-                          card = re.sub(
-                              r'(<span>)(\d+)(\s*/)',
-                              lambda n: n.group(1) + str(counter).zfill(2) + n.group(3),
+                          counts["kept"] += 1
+                          number = counts["kept"]
+                          return re.sub(
+                              r'(<span>)(\\d+)(\\s*/)',
+                              lambda n: n.group(1) + str(number).zfill(2) + n.group(3),
                               card,
                               count=1
                           )
-                          return card
                       new_grid = card_re.sub(rewrite_card, grid)
-                      if removed != 1:
-                          raise SystemExit(f"Expected to remove one duplicate Ritratto notturno card, found {removed}")
+                      if counts["removed"] != 1:
+                          raise SystemExit(f"Expected to remove one duplicate Ritratto notturno card, found {counts['removed']}")
                       html = html[:grid_match.start(2)] + new_grid + html[grid_match.end(2):]
               path.write_text(html, encoding="utf-8")
           PY
