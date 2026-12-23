@@ -103,7 +103,7 @@ jobs:
                   if grid_match:
                       grid = grid_match.group(2)
                       counts = {"removed": 0, "kept": 0}
-                      card_re = re.compile(r'<a\\b(?=[^>]*class="archive-item[^"]*")[^>]*>.*?</a>', flags=re.S)
+                      card_re = re.compile(r'<a\b(?=[^>]*class="archive-item[^"]*")[^>]*>.*?</a>', flags=re.S)
                       def rewrite_card(match):
                           card = match.group(0)
                           if 'href="assets/ritratto-notturno.jpg"' in card:
@@ -112,7 +112,7 @@ jobs:
                           counts["kept"] += 1
                           number = counts["kept"]
                           return re.sub(
-                              r'(<span>)(\\d+)(\\s*/)',
+                              r'(<span>)(\d+)(\s*/)',
                               lambda n: n.group(1) + str(number).zfill(2) + n.group(3),
                               card,
                               count=1
