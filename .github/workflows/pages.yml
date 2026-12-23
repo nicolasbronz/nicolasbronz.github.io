@@ -75,8 +75,8 @@ jobs:
                   updated, count = re.subn(r"<body\b[^>]*>", lambda m: m.group(0) + "\n" + contact, html, count=1, flags=re.IGNORECASE)
                   if count:
                       html = updated
-              html = html.replace('href="styles.css"', 'href="styles.css?v=paper-editorial-20261223"')
-              html = html.replace('href="../styles.css"', 'href="../styles.css?v=paper-editorial-20261223"')
+              html = html.replace('href="styles.css"', 'href="styles.css?v=paper-editorial-v3-20261223"')
+              html = html.replace('href="../styles.css"', 'href="../styles.css?v=paper-editorial-v3-20261223"')
               path.write_text(html, encoding="utf-8")
 
           css_path = Path("site/styles.css")
