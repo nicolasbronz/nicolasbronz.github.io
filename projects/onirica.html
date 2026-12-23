@@ -10,9 +10,16 @@
 (function () {
   try {
     var url = new URL(window.location.href);
-    var sources = url.searchParams.getAll("utm_source");
-    if (sources.some(function (value) { return value.toLowerCase() === "chatgpt.com"; })) {
-      url.searchParams.delete("utm_source");
+    var changed = false;
+    Array.from(url.searchParams.entries()).forEach(function (entry) {
+      var key = entry[0];
+      var value = entry[1];
+      if (/chatgpt/i.test(value) || (/^(utm_source|source)$/i.test(key) && /chatgpt/i.test(value))) {
+        url.searchParams.delete(key);
+        changed = true;
+      }
+    });
+    if (changed) {
       var query = url.searchParams.toString();
       window.history.replaceState(null, document.title, url.pathname + (query ? "?" + query : "") + url.hash);
     }
